@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparaison des Ordres de Réaction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-app: #0f1115;
+            --bg-panel: #161b22;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --accent: #58a6ff;
+            --border: #30363d;
+            --success: #238636;
+            --order0: #d29922;
+            --order1: #58a6ff;
+            --order2: #da3633;
+            --color-B: #a855f7;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            grid-template-rows: auto 1fr;
+            gap: 12px;
+            height: 100vh;
+            padding: 12px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header-panel {
+            grid-column: 1 / -1;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .header-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+
+        .sidebar {
+            grid-column: 1;
+            grid-row: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        .panel {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        .panel-header {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+        }
+
+        .main-content {
+            grid-column: 2;
+            grid-row: 2;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #plotDiv {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: inherit;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2ea043;
+        }
+
+        .btn-primary:disabled {
+            background-color: #1a4d2e;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: rgba(88, 166, 255, 0.2);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(88, 166, 255, 0.3);
+        }
+
+        .btn-danger {
+            background-color: rgba(218, 54, 51, 0.2);
+            color: #da3633;
+            border: 1px solid #da3633;
+        }
+
+        .btn-danger:hover {
+            background-color: rgba(218, 54, 51, 0.3);
+        }
+
+        .btn-danger:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .control-value {
+            font-family: 'Roboto Mono', monospace;
+            color: var(--accent);
+        }
+
+        input[type=range] {
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        input[type=range]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+
+        .order-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .order-btn {
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            background: transparent;
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .order-btn.active {
+            border-color: var(--accent);
+            background: rgba(88, 166, 255, 0.1);
+            color: var(--accent);
+        }
+
+        .order-btn[data-order="0"].active {
+            border-color: var(--order0);
+            background: rgba(210, 153, 34, 0.1);
+            color: var(--order0);
+        }
+
+        .order-btn[data-order="1"].active {
+            border-color: var(--order1);
+            background: rgba(88, 166, 255, 0.1);
+            color: var(--order1);
+        }
+
+        .order-btn[data-order="2"].active {
+            border-color: var(--order2);
+            background: rgba(218, 54, 51, 0.1);
+            color: var(--order2);
+        }
+
+        .compare-btn {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            background: transparent;
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+
+        .compare-btn.active {
+            border-color: var(--accent);
+            background: rgba(88, 166, 255, 0.1);
+            color: var(--accent);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .info-box {
+            background: rgba(88, 166, 255, 0.1);
+            border: 1px solid rgba(88, 166, 255, 0.3);
+            border-radius: 4px;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .status-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .status-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .status-value {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.1rem;
+            color: var(--accent);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 3px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header-panel">
+            <div>
+                <h1 class="header-title">
+                    Cinétique Chimique : Comparaison des Ordres
+                    <span class="header-subtitle">Simulation interactive A + B → Produits</span>
+                </h1>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Mode Selection Panel -->
+            <div class="panel">
+                <div class="panel-header">Mode de visualisation</div>
+                
+                <div class="order-buttons">
+                    <button class="order-btn" data-order="0">Ordre 0</button>
+                    <button class="order-btn active" data-order="1">Ordre 1</button>
+                    <button class="order-btn" data-order="2">Ordre 2</button>
+                </div>
+                
+                <button class="compare-btn" id="btnCompare">Comparer les 3 ordres</button>
+
+                <div class="info-box">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--order0);"></div>
+                        <span>Ordre 0 : $v = k$</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--order1);"></div>
+                        <span>Ordre 1 : $v = k[A]$</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--order2);"></div>
+                        <span>Ordre 2 : $v = k[A][B]$</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Initial Concentrations Panel -->
+            <div class="panel">
+                <div class="panel-header">Concentrations initiales</div>
+                
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>[A]₀</span>
+                        <span class="control-value" id="dispA0">1.00 mol/L</span>
+                    </div>
+                    <input type="range" id="inputA0" min="0.1" max="2" step="0.1" value="1.0">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>[B]₀</span>
+                        <span class="control-value" id="dispB0">1.50 mol/L</span>
+                    </div>
+                    <input type="range" id="inputB0" min="0.1" max="2" step="0.1" value="1.5">
+                </div>
+
+                <div class="info-box" id="warningBox" style="display: none; background: rgba(218, 54, 51, 0.1); border-color: rgba(218, 54, 51, 0.3);">
+                    <strong>⚠️ Attention :</strong> Pour les ordres 0 et 1, B doit être en large excès ([B]₀ >> [A]₀) pour que la loi de vitesse soit respectée.
+                </div>
+            </div>
+
+            <!-- Controls Panel -->
+            <div class="panel">
+                <div class="panel-header">Contrôles de simulation</div>
+                
+                <button class="btn btn-primary" id="btnPlay">Lancer la simulation</button>
+                <button class="btn btn-danger" id="btnStop" disabled>Arrêter</button>
+                <button class="btn btn-secondary" id="btnSaveRef">Sauvegarder comme référence</button>
+                <button class="btn btn-danger" id="btnClearRef" disabled>Effacer la référence</button>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="checkT_half">
+                    <label for="checkT_half">Afficher t₁/₂</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="checkShowB" checked>
+                    <label for="checkShowB">Afficher [B](t)</label>
+                </div>
+            </div>
+
+            <!-- Status Panel -->
+            <div class="panel">
+                <div class="panel-header">État actuel</div>
+                
+                <div class="status-item" style="margin-bottom: 12px;">
+                    <div class="status-label">Temps écoulé</div>
+                    <div class="status-value" id="timeDisplay">t = 0.00 s</div>
+                </div>
+
+                <div class="status-grid">
+                    <div class="status-item">
+                        <div class="status-label">[A] actuelle</div>
+                        <div class="status-value" id="dispA">1.00 mol/L</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">[B] actuelle</div>
+                        <div class="status-value" id="dispB">0.50 mol/L</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div id="plotDiv"></div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        const state = {
+            a0: 1.0,
+            b0: 1.5,  // B en excès par défaut
+            k0: 1.0,  // Augmenté pour des réactions plus rapides
+            k2: 1.0,  // Augmenté pour des réactions plus rapides
+            mode: 1,
+            showT_half: false,
+            showB: true,
+            isRunning: false,
+            currentTime: 0,
+            timeData: [0],
+            data0_A: [1.0],
+            data0_B: [1.5],
+            data1_A: [1.0],
+            data1_B: [1.5],
+            data2_A: [1.0],
+            data2_B: [1.5],
+            refData: null,
+            simulationInterval: null
+        };
+
+        const elements = {
+            inputA0: document.getElementById('inputA0'),
+            inputB0: document.getElementById('inputB0'),
+            dispA0: document.getElementById('dispA0'),
+            dispB0: document.getElementById('dispB0'),
+            dispA: document.getElementById('dispA'),
+            dispB: document.getElementById('dispB'),
+            timeDisplay: document.getElementById('timeDisplay'),
+            btnPlay: document.getElementById('btnPlay'),
+            btnStop: document.getElementById('btnStop'),
+            btnSaveRef: document.getElementById('btnSaveRef'),
+            btnClearRef: document.getElementById('btnClearRef'),
+            checkT_half: document.getElementById('checkT_half'),
+            checkShowB: document.getElementById('checkShowB'),
+            btnCompare: document.getElementById('btnCompare')
+        };
+
+        function calculateConcentrations(t) {
+            const a0 = state.a0;
+            const b0 = state.b0;
+            const k0 = state.k0;
+            const k2 = state.k2;
+
+            // Ordre 0 : v = k (respecte stœchiométrie)
+            const x_max_0 = Math.min(a0, b0);
+            const x_consumed_0 = k0 * t;
+            
+            let order0_A, order0_B;
+            
+            if (x_consumed_0 >= x_max_0) {
+                if (b0 < a0) {
+                    order0_B = 0;
+                    order0_A = a0 - b0;
+                } else {
+                    order0_A = 0;
+                    order0_B = b0 - a0;
+                }
+            } else {
+                order0_A = a0 - x_consumed_0;
+                order0_B = b0 - x_consumed_0;
+            }
+
+            // Ordre 1 : v = k[A] (seul A suit une exponentielle)
+            // Pour A + B → Produits avec v = k[A]
+            // d[A]/dt = -k[A] donc [A] = [A]₀ × e^(-kt)
+            // Mais limité par la stœchiométrie
+            
+            let order1_A, order1_B;
+            
+            // [A] suit une exponentielle décroissante
+            const A_exp = a0 * Math.exp(-k0 * t);
+            
+            // Quantité consommée de A
+            const x_consumed = a0 - A_exp;
+            
+            // Quantité maximale consommable (limitée par B disponible)
+            const x_max = Math.min(a0, b0);
+            
+            if (x_consumed >= x_max) {
+                // Le réactif limitant est épuisé
+                if (b0 < a0) {
+                    // B est limitant → épuisé en premier
+                    order1_B = 0;
+                    order1_A = a0 - b0;  // Il reste du A
+                } else {
+                    // A est limitant → épuisé en premier
+                    order1_A = 0;
+                    order1_B = b0 - a0;  // Il reste du B
+                }
+            } else {
+                // Réaction normale : A suit l'exponentielle
+                order1_A = A_exp;
+                // B diminue de la même quantité que A (stœchiométrie 1:1)
+                order1_B = b0 - x_consumed;
+            }
+
+            // Ordre 2 : v = k[A][B]
+            let order2_A, order2_B;
+            
+            if (Math.abs(a0 - b0) < 1e-6) {
+                order2_A = a0 / (1 + k2 * a0 * t);
+                order2_B = order2_A;
+            } else {
+                if (t === 0) {
+                    order2_A = a0;
+                    order2_B = b0;
+                } else {
+                    const steps = 100;
+                    const dt_local = t / steps;
+                    let A_current = a0;
+                    let B_current = b0;
+                    
+                    for (let i = 0; i < steps; i++) {
+                        const rate = k2 * A_current * B_current;
+                        A_current = A_current - rate * dt_local;
+                        B_current = B_current - rate * dt_local;
+                        A_current = Math.max(0, A_current);
+                        B_current = Math.max(0, B_current);
+                    }
+                    
+                    order2_A = A_current;
+                    order2_B = B_current;
+                }
+            }
+
+            return {
+                order0_A, order0_B,
+                order1_A, order1_B,
+                order2_A, order2_B
+            };
+        }
+
+        function calculateT_half() {
+            const a0 = state.a0;
+            const b0 = state.b0;
+            const k0 = state.k0;
+            const k2 = state.k2;
+
+            // Pour chaque ordre, calculer [A]_final et [A]_target = ([A]₀ + [A]_final)/2
+            
+            // ORDRE 0 et 1 : stœchiométrie 1:1, réaction s'arrête quand le limitant est épuisé
+            const A_final_01 = Math.max(0, a0 - b0);
+            const A_target_01 = (a0 + A_final_01) / 2;
+            
+            // ORDRE 2 : calculer A_final numériquement (temps très long)
+            let A_final_2;
+            if (Math.abs(a0 - b0) < 1e-6) {
+                A_final_2 = 0;  // Les deux s'épuisent complètement
+            } else {
+                // Simuler à temps très long
+                const t_final = 100;
+                const steps = 1000;
+                const dt_local = t_final / steps;
+                let A_sim = a0;
+                let B_sim = b0;
+                
+                for (let i = 0; i < steps; i++) {
+                    const rate = k2 * A_sim * B_sim;
+                    A_sim = Math.max(0, A_sim - rate * dt_local);
+                    B_sim = Math.max(0, B_sim - rate * dt_local);
+                }
+                
+                A_final_2 = A_sim;
+            }
+            const A_target_2 = (a0 + A_final_2) / 2;
+
+            // ========== ORDRE 0 : v = k ==========
+            // [A] = [A]₀ - kt (jusqu'à limitation)
+            const t_half_0 = (a0 - A_target_01) / k0;
+            
+            // ========== ORDRE 1 : v = k[A] ==========
+            // [A] = [A]₀ × e^(-kt) (jusqu'à limitation)
+            let t_half_1;
+            if (A_target_01 <= A_final_01) {
+                // Impossible d'atteindre la cible
+                t_half_1 = 0;
+            } else {
+                t_half_1 = -Math.log(A_target_01 / a0) / k0;
+            }
+            
+            // ========== ORDRE 2 : v = k[A][B] ==========
+            // Résolution numérique par dichotomie
+            let t_half_2;
+            
+            if (A_target_2 <= A_final_2) {
+                t_half_2 = 0;
+            } else {
+                let t_min = 0;
+                let t_max = 20;
+                let iterations = 0;
+                const max_iterations = 50;
+                let found = false;
+                
+                while (iterations < max_iterations && !found) {
+                    const t_test = (t_min + t_max) / 2;
+                    
+                    // Simuler jusqu'à t_test
+                    const steps = 100;
+                    const dt_local = t_test / steps;
+                    let A_sim = a0;
+                    let B_sim = b0;
+                    
+                    for (let i = 0; i < steps; i++) {
+                        const rate = k2 * A_sim * B_sim;
+                        A_sim = Math.max(0, A_sim - rate * dt_local);
+                        B_sim = Math.max(0, B_sim - rate * dt_local);
+                    }
+                    
+                    if (Math.abs(A_sim - A_target_2) < 0.01) {
+                        found = true;
+                        t_half_2 = t_test;
+                    } else if (A_sim > A_target_2) {
+                        // Pas assez avancé
+                        t_min = t_test;
+                    } else {
+                        // Trop avancé
+                        t_max = t_test;
+                    }
+                    
+                    iterations++;
+                }
+                
+                if (!found) {
+                    t_half_2 = 1 / (k2 * a0);
+                }
+            }
+
+            // Retourner les valeurs avec A_target pour l'affichage
+            return { 
+                t_half_0, 
+                t_half_1, 
+                t_half_2,
+                A_target: A_target_01  // Pour l'affichage (ordres 0 et 1 similaires)
+            };
+        }
+
+        function updatePlot() {
+            const traces = [];
+            const maxConc = Math.max(state.a0, state.b0);
+            const yMax = maxConc * 1.1;
+
+            if (state.mode === 0 || state.mode === 'compare') {
+                traces.push({
+                    x: state.timeData,
+                    y: state.data0_A,
+                    mode: 'lines',
+                    name: '[A] - Ordre 0',
+                    line: { color: '#d29922', width: 3 }
+                });
+                
+                if (state.showB) {
+                    traces.push({
+                        x: state.timeData,
+                        y: state.data0_B,
+                        mode: 'lines',
+                        name: '[B] - Ordre 0',
+                        line: { color: '#d29922', width: 2, dash: 'dash' }
+                    });
+                }
+            }
+
+            if (state.mode === 1 || state.mode === 'compare') {
+                traces.push({
+                    x: state.timeData,
+                    y: state.data1_A,
+                    mode: 'lines',
+                    name: '[A] - Ordre 1',
+                    line: { color: '#58a6ff', width: 3 }
+                });
+                
+                if (state.showB) {
+                    traces.push({
+                        x: state.timeData,
+                        y: state.data1_B,
+                        mode: 'lines',
+                        name: '[B] - Ordre 1',
+                        line: { color: '#58a6ff', width: 2, dash: 'dash' }
+                    });
+                }
+            }
+
+            if (state.mode === 2 || state.mode === 'compare') {
+                traces.push({
+                    x: state.timeData,
+                    y: state.data2_A,
+                    mode: 'lines',
+                    name: '[A] - Ordre 2',
+                    line: { color: '#da3633', width: 3 }
+                });
+                
+                if (state.showB) {
+                    traces.push({
+                        x: state.timeData,
+                        y: state.data2_B,
+                        mode: 'lines',
+                        name: '[B] - Ordre 2',
+                        line: { color: '#da3633', width: 2, dash: 'dash' }
+                    });
+                }
+            }
+
+            if (state.refData) {
+                if (state.refData.mode === 0 || state.refData.mode === 'compare') {
+                    traces.push({
+                        x: state.refData.timeData,
+                        y: state.refData.data0_A,
+                        mode: 'lines',
+                        name: '[A] Réf - Ordre 0',
+                        line: { color: '#d29922', width: 2, dash: 'dot' },
+                        opacity: 0.5
+                    });
+                }
+
+                if (state.refData.mode === 1 || state.refData.mode === 'compare') {
+                    traces.push({
+                        x: state.refData.timeData,
+                        y: state.refData.data1_A,
+                        mode: 'lines',
+                        name: '[A] Réf - Ordre 1',
+                        line: { color: '#58a6ff', width: 2, dash: 'dot' },
+                        opacity: 0.5
+                    });
+                }
+
+                if (state.refData.mode === 2 || state.refData.mode === 'compare') {
+                    traces.push({
+                        x: state.refData.timeData,
+                        y: state.refData.data2_A,
+                        mode: 'lines',
+                        name: '[A] Réf - Ordre 2',
+                        line: { color: '#da3633', width: 2, dash: 'dot' },
+                        opacity: 0.5
+                    });
+                }
+            }
+
+            const layout = {
+                paper_bgcolor: '#161b22',
+                plot_bgcolor: '#0d1117',
+                font: { 
+                    family: 'Inter, sans-serif',
+                    color: '#c9d1d9',
+                    size: 12
+                },
+                xaxis: {
+                    title: { 
+                        text: 'Temps (s)',
+                        font: { size: 14, color: '#c9d1d9' }
+                    },
+                    gridcolor: '#30363d',
+                    zerolinecolor: '#30363d',
+                    color: '#8b949e'
+                },
+                yaxis: {
+                    title: { 
+                        text: 'Concentration (mol/L)',
+                        font: { size: 14, color: '#c9d1d9' }
+                    },
+                    gridcolor: '#30363d',
+                    zerolinecolor: '#30363d',
+                    color: '#8b949e',
+                    range: [0, yMax]
+                },
+                margin: { l: 60, r: 20, t: 20, b: 60 },
+                legend: {
+                    orientation: 'v',
+                    x: 1.02,
+                    y: 1,
+                    bgcolor: 'rgba(22, 27, 34, 0.8)',
+                    bordercolor: '#30363d',
+                    borderwidth: 1
+                },
+                hovermode: 'x unified',
+                showlegend: true,
+                shapes: [],
+                annotations: []
+            };
+
+            // Ajouter un avertissement si B risque d'être limitant pour ordre 0 ou 1
+            const warningBox = document.getElementById('warningBox');
+            if ((state.mode === 0 || state.mode === 1 || state.mode === 'compare') && state.b0 < state.a0 * 1.5) {
+                warningBox.style.display = 'block';
+            } else {
+                warningBox.style.display = 'none';
+            }
+
+            if (state.showT_half && state.timeData.length > 1) {
+                const t_halfs = calculateT_half();
+                const A_target = t_halfs.A_target;
+                
+                // Déterminer le temps maximum pour le trait horizontal
+                // Il doit s'arrêter à la dernière intersection (le plus grand t₁/₂)
+                let maxTimeForHorizontal = 0;
+                if (state.mode === 0 || state.mode === 'compare') {
+                    maxTimeForHorizontal = Math.max(maxTimeForHorizontal, t_halfs.t_half_0);
+                }
+                if (state.mode === 1 || state.mode === 'compare') {
+                    maxTimeForHorizontal = Math.max(maxTimeForHorizontal, t_halfs.t_half_1);
+                }
+                if (state.mode === 2 || state.mode === 'compare') {
+                    maxTimeForHorizontal = Math.max(maxTimeForHorizontal, t_halfs.t_half_2);
+                }
+                
+                // Trait horizontal limité à la dernière intersection
+                layout.shapes.push({
+                    type: 'line',
+                    x0: 0,
+                    x1: maxTimeForHorizontal,
+                    y0: A_target,
+                    y1: A_target,
+                    line: { color: '#8b949e', width: 1, dash: 'dot' }
+                });
+                
+                // Annotation pour le trait horizontal
+                layout.annotations.push({
+                    x: 0.1,
+                    y: A_target,
+                    text: `([A]₀+[A]f)/2`,
+                    showarrow: false,
+                    font: { color: '#8b949e', size: 10 },
+                    bgcolor: 'rgba(22, 27, 34, 0.9)',
+                    xanchor: 'left',
+                    yshift: -10
+                });
+
+                // Traits verticaux et annotations pour chaque ordre
+                if (state.mode === 0 || state.mode === 'compare') {
+                    layout.shapes.push({
+                        type: 'line',
+                        x0: t_halfs.t_half_0,
+                        x1: t_halfs.t_half_0,
+                        y0: 0,
+                        y1: A_target,
+                        line: { color: '#d29922', width: 3, dash: 'dash' }
+                    });
+                    
+                    layout.annotations.push({
+                        x: t_halfs.t_half_0,
+                        y: A_target,
+                        text: `t₁/₂ = ${t_halfs.t_half_0.toFixed(2)}s`,
+                        showarrow: true,
+                        arrowhead: 2,
+                        arrowsize: 1,
+                        arrowwidth: 2,
+                        arrowcolor: '#d29922',
+                        ax: 40,
+                        ay: -30,
+                        font: { color: '#d29922', size: 11 },
+                        bgcolor: 'rgba(22, 27, 34, 0.9)',
+                        bordercolor: '#d29922',
+                        borderwidth: 1,
+                        borderpad: 4
+                    });
+                }
+
+                if (state.mode === 1 || state.mode === 'compare') {
+                    layout.shapes.push({
+                        type: 'line',
+                        x0: t_halfs.t_half_1,
+                        x1: t_halfs.t_half_1,
+                        y0: 0,
+                        y1: A_target,
+                        line: { color: '#58a6ff', width: 3, dash: 'dash' }
+                    });
+                    
+                    layout.annotations.push({
+                        x: t_halfs.t_half_1,
+                        y: A_target,
+                        text: `t₁/₂ = ${t_halfs.t_half_1.toFixed(2)}s`,
+                        showarrow: true,
+                        arrowhead: 2,
+                        arrowsize: 1,
+                        arrowwidth: 2,
+                        arrowcolor: '#58a6ff',
+                        ax: 40,
+                        ay: 30,
+                        font: { color: '#58a6ff', size: 11 },
+                        bgcolor: 'rgba(22, 27, 34, 0.9)',
+                        bordercolor: '#58a6ff',
+                        borderwidth: 1,
+                        borderpad: 4
+                    });
+                }
+
+                if (state.mode === 2 || state.mode === 'compare') {
+                    layout.shapes.push({
+                        type: 'line',
+                        x0: t_halfs.t_half_2,
+                        x1: t_halfs.t_half_2,
+                        y0: 0,
+                        y1: A_target,
+                        line: { color: '#da3633', width: 3, dash: 'dash' }
+                    });
+                    
+                    layout.annotations.push({
+                        x: t_halfs.t_half_2,
+                        y: A_target,
+                        text: `t₁/₂ = ${t_halfs.t_half_2.toFixed(2)}s`,
+                        showarrow: true,
+                        arrowhead: 2,
+                        arrowsize: 1,
+                        arrowwidth: 2,
+                        arrowcolor: '#da3633',
+                        ax: -40,
+                        ay: 30,
+                        font: { color: '#da3633', size: 11 },
+                        bgcolor: 'rgba(22, 27, 34, 0.9)',
+                        bordercolor: '#da3633',
+                        borderwidth: 1,
+                        borderpad: 4
+                    });
+                }
+            }
+            
+            // Afficher les t₁/₂ des courbes de référence
+            if (state.showT_half && state.refData && state.refData.t_halfs) {
+                const ref_t_halfs = state.refData.t_halfs;
+                const ref_A_target = ref_t_halfs.A_target;
+                
+                // Trait horizontal pour les courbes de référence (pointillés plus fins)
+                let maxTimeForRefHorizontal = 0;
+                if (state.refData.mode === 0 || state.refData.mode === 'compare') {
+                    maxTimeForRefHorizontal = Math.max(maxTimeForRefHorizontal, ref_t_halfs.t_half_0);
+                }
+                if (state.refData.mode === 1 || state.refData.mode === 'compare') {
+                    maxTimeForRefHorizontal = Math.max(maxTimeForRefHorizontal, ref_t_halfs.t_half_1);
+                }
+                if (state.refData.mode === 2 || state.refData.mode === 'compare') {
+                    maxTimeForRefHorizontal = Math.max(maxTimeForRefHorizontal, ref_t_halfs.t_half_2);
+                }
+                
+                layout.shapes.push({
+                    type: 'line',
+                    x0: 0,
+                    x1: maxTimeForRefHorizontal,
+                    y0: ref_A_target,
+                    y1: ref_A_target,
+                    line: { color: '#6e7681', width: 1, dash: 'dot' },
+                    opacity: 0.5
+                });
+                
+                // Traits verticaux pour les courbes de référence
+                if (state.refData.mode === 0 || state.refData.mode === 'compare') {
+                    layout.shapes.push({
+                        type: 'line',
+                        x0: ref_t_halfs.t_half_0,
+                        x1: ref_t_halfs.t_half_0,
+                        y0: 0,
+                        y1: ref_A_target,
+                        line: { color: '#d29922', width: 2, dash: 'dot' },
+                        opacity: 0.5
+                    });
+                }
+
+                if (state.refData.mode === 1 || state.refData.mode === 'compare') {
+                    layout.shapes.push({
+                        type: 'line',
+                        x0: ref_t_halfs.t_half_1,
+                        x1: ref_t_halfs.t_half_1,
+                        y0: 0,
+                        y1: ref_A_target,
+                        line: { color: '#58a6ff', width: 2, dash: 'dot' },
+                        opacity: 0.5
+                    });
+                }
+
+                if (state.refData.mode === 2 || state.refData.mode === 'compare') {
+                    layout.shapes.push({
+                        type: 'line',
+                        x0: ref_t_halfs.t_half_2,
+                        x1: ref_t_halfs.t_half_2,
+                        y0: 0,
+                        y1: ref_A_target,
+                        line: { color: '#da3633', width: 2, dash: 'dot' },
+                        opacity: 0.5
+                    });
+                }
+            }
+
+            const config = { responsive: true, displayModeBar: false };
+            Plotly.newPlot('plotDiv', traces, layout, config);
+        }
+
+        function updateUI() {
+            elements.dispA0.textContent = state.a0.toFixed(2) + ' mol/L';
+            elements.dispB0.textContent = state.b0.toFixed(2) + ' mol/L';
+            elements.timeDisplay.textContent = `t = ${state.currentTime.toFixed(2)} s`;
+
+            if (state.timeData.length > 0) {
+                let lastA, lastB;
+                
+                if (state.mode === 0) {
+                    lastA = state.data0_A[state.data0_A.length - 1];
+                    lastB = state.data0_B[state.data0_B.length - 1];
+                } else if (state.mode === 2) {
+                    lastA = state.data2_A[state.data2_A.length - 1];
+                    lastB = state.data2_B[state.data2_B.length - 1];
+                } else {
+                    lastA = state.data1_A[state.data1_A.length - 1];
+                    lastB = state.data1_B[state.data1_B.length - 1];
+                }
+                
+                elements.dispA.textContent = lastA.toFixed(3) + ' mol/L';
+                elements.dispB.textContent = lastB.toFixed(3) + ' mol/L';
+            } else {
+                elements.dispA.textContent = state.a0.toFixed(2) + ' mol/L';
+                elements.dispB.textContent = state.b0.toFixed(2) + ' mol/L';
+            }
+
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise().catch(err => console.log('MathJax error:', err));
+            }
+        }
+
+        function simulationStep() {
+            const dt = 0.05;
+            const maxTime = 5;
+
+            state.currentTime += dt;
+
+            if (state.currentTime > maxTime) {
+                stopSimulation();
+                return;
+            }
+
+            const conc = calculateConcentrations(state.currentTime);
+            
+            state.timeData.push(state.currentTime);
+            state.data0_A.push(conc.order0_A);
+            state.data0_B.push(conc.order0_B);
+            state.data1_A.push(conc.order1_A);
+            state.data1_B.push(conc.order1_B);
+            state.data2_A.push(conc.order2_A);
+            state.data2_B.push(conc.order2_B);
+
+            if (state.timeData.length % 3 === 0) {
+                updatePlot();
+            }
+            updateUI();
+        }
+
+        function startSimulation() {
+            if (state.isRunning) return;
+
+            state.isRunning = true;
+            state.currentTime = 0;
+            state.timeData = [0];
+            state.data0_A = [state.a0];
+            state.data0_B = [state.b0];
+            state.data1_A = [state.a0];
+            state.data1_B = [state.b0];
+            state.data2_A = [state.a0];
+            state.data2_B = [state.b0];
+
+            elements.btnPlay.textContent = 'En cours...';
+            elements.btnPlay.disabled = true;
+            elements.btnStop.disabled = false;
+            elements.inputA0.disabled = true;
+            elements.inputB0.disabled = true;
+
+            updatePlot();
+            state.simulationInterval = setInterval(simulationStep, 50);
+        }
+
+        function stopSimulation() {
+            state.isRunning = false;
+            if (state.simulationInterval) {
+                clearInterval(state.simulationInterval);
+                state.simulationInterval = null;
+            }
+
+            elements.btnPlay.textContent = 'Lancer la simulation';
+            elements.btnPlay.disabled = false;
+            elements.btnStop.disabled = true;
+            elements.inputA0.disabled = false;
+            elements.inputB0.disabled = false;
+        }
+
+        function saveAsReference() {
+            if (state.timeData.length === 0) {
+                alert('Lancez d\'abord une simulation avant de la sauvegarder !');
+                return;
+            }
+
+            state.refData = {
+                timeData: [...state.timeData],
+                data0_A: [...state.data0_A],
+                data0_B: [...state.data0_B],
+                data1_A: [...state.data1_A],
+                data1_B: [...state.data1_B],
+                data2_A: [...state.data2_A],
+                data2_B: [...state.data2_B],
+                a0: state.a0,
+                b0: state.b0,
+                mode: state.mode,
+                t_halfs: calculateT_half()
+            };
+
+            elements.btnClearRef.disabled = false;
+            updatePlot();
+        }
+
+        function clearReference() {
+            state.refData = null;
+            elements.btnClearRef.disabled = true;
+            updatePlot();
+        }
+
+        elements.btnPlay.addEventListener('click', startSimulation);
+        elements.btnStop.addEventListener('click', stopSimulation);
+        elements.btnSaveRef.addEventListener('click', saveAsReference);
+        elements.btnClearRef.addEventListener('click', clearReference);
+
+        elements.inputA0.addEventListener('input', (e) => {
+            state.a0 = parseFloat(e.target.value);
+            updateUI();
+            if (!state.isRunning) {
+                state.timeData = [0];
+                state.data0_A = [state.a0];
+                state.data0_B = [state.b0];
+                state.data1_A = [state.a0];
+                state.data1_B = [state.b0];
+                state.data2_A = [state.a0];
+                state.data2_B = [state.b0];
+                updatePlot();
+            }
+        });
+
+        elements.inputB0.addEventListener('input', (e) => {
+            state.b0 = parseFloat(e.target.value);
+            updateUI();
+            if (!state.isRunning) {
+                state.timeData = [0];
+                state.data0_A = [state.a0];
+                state.data0_B = [state.b0];
+                state.data1_A = [state.a0];
+                state.data1_B = [state.b0];
+                state.data2_A = [state.a0];
+                state.data2_B = [state.b0];
+                updatePlot();
+            }
+        });
+
+        elements.checkT_half.addEventListener('change', (e) => {
+            state.showT_half = e.target.checked;
+            updatePlot();
+        });
+
+        elements.checkShowB.addEventListener('change', (e) => {
+            state.showB = e.target.checked;
+            updatePlot();
+        });
+
+        document.querySelectorAll('.order-btn[data-order]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.mode = parseInt(btn.dataset.order);
+                
+                document.querySelectorAll('.order-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                elements.btnCompare.classList.remove('active');
+                
+                updatePlot();
+            });
+        });
+
+        elements.btnCompare.addEventListener('click', () => {
+            state.mode = 'compare';
+            
+            document.querySelectorAll('.order-btn').forEach(b => b.classList.remove('active'));
+            elements.btnCompare.classList.add('active');
+            
+            updatePlot();
+        });
+
+        updatePlot();
+        updateUI();
+    </script>
+</body>
+</html>
